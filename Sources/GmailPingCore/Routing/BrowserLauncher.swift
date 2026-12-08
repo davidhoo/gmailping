@@ -27,7 +27,7 @@ public final class DefaultBrowserLauncher: BrowserLauncherProtocol, @unchecked S
     @discardableResult
     public func openInbox(for email: String) -> Bool {
         let url = BrowserURLBuilder.makeInboxURL(for: email)
-        return openURL(url)
+        return GmailTabRouter.open(url, for: email) || openURL(url)
     }
 }
 

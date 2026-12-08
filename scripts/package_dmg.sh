@@ -33,7 +33,7 @@ if [[ "${SIGN_IDENTITY}" != "-" ]]; then
     done
     codesign "${SIGN_ARGS[@]}" "${FRAMEWORK}"
 fi
-codesign "${SIGN_ARGS[@]}" "${STAGE}/GmailPing.app"
+codesign "${SIGN_ARGS[@]}" --entitlements "${SCRIPT_DIR}/../Resources/GmailPing.entitlements" "${STAGE}/GmailPing.app"
 codesign --verify --deep --strict "${STAGE}/GmailPing.app"
 
 VERSION="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "${STAGE}/GmailPing.app/Contents/Info.plist")"

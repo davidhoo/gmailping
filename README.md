@@ -6,7 +6,7 @@ See how many unread messages are in your Gmail inboxes from the macOS menu bar. 
 
 ## Install and connect Gmail
 
-1. On the [releases page](https://github.com/davidhoo/gmailping/releases), download the universal `.dmg` for Apple silicon or Intel Macs running macOS 13 or later. If you choose the `.dmg.zip`, unzip it first. Version 1.1.0 is ad-hoc signed without Apple notarization.
+1. On the [releases page](https://github.com/davidhoo/gmailping/releases), download the universal `.dmg` for Apple silicon or Intel Macs running macOS 13 or later. If you choose the `.dmg.zip`, unzip it first. Version 1.1.1 is ad-hoc signed without Apple notarization.
 2. Open the disk image, drag **GmailPing** into **Applications**, and launch it from there. Look for the envelope in the menu bar.
 3. Click the envelope to open preferences. The app’s controls are in Simplified Chinese. Select **账号** (Accounts), then **添加 Google 账号...** (Add Google account). Choose your Gmail account in the browser and approve access. Repeat for each inbox you want to follow.
 4. To receive alerts, allow notifications when macOS asks. You can change the sound and check interval later in **偏好设置** (Preferences).
