@@ -1,5 +1,5 @@
 import Foundation
 
 public struct GmailPingVersion {
-    public static let current = "1.1.1"
+    public static let current = "1.1.2"
 }

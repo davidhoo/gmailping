@@ -6,7 +6,7 @@ GmailPing 在 Mac 菜单栏显示多个 Gmail 收件箱的未读邮件总数。�
 
 ## 安装并连接 Gmail
 
-1. 前往[下载页面](https://github.com/davidhoo/gmailping/releases)下载通用版 `.dmg`，适用于运行 macOS 13 或更新版本的 Apple 芯片和 Intel 芯片 Mac。如果选择 `.dmg.zip`，先解压。1.1.1 使用临时签名，尚未经过 Apple 公证。
+1. 前往[下载页面](https://github.com/davidhoo/gmailping/releases)下载通用版 `.dmg`，适用于运行 macOS 13 或更新版本的 Apple 芯片和 Intel 芯片 Mac。如果选择 `.dmg.zip`，先解压。1.1.2 使用临时签名，尚未经过 Apple 公证。
 2. 打开磁盘映像，将 **GmailPing** 拖入「应用程序」，再从那里启动。菜单栏会出现一个信封图标。
 3. 点信封打开偏好设置，选择 **账号 → 添加 Google 账号...**，在浏览器中选中邮箱并授权。要关注其他邮箱，重复这一步即可。
 4. 如果想收到新邮件提醒，请在 macOS 询问时允许通知。之后可以在**偏好设置**中调整提示音和检查间隔。
