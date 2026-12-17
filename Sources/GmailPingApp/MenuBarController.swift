@@ -7,6 +7,7 @@ public final class MenuBarController: NSObject, NSMenuDelegate {
     private let updater: SPUStandardUpdaterController?
     private let manager: GmailPingManager
     private var currentState: MenuBarDisplayState?
+    private var appliedIconKey = "idle"
     var availableVersion: String? {
         didSet { updateTooltip() }
     }
@@ -25,6 +26,7 @@ public final class MenuBarController: NSObject, NSMenuDelegate {
         guard let button = statusItem.button else { return }
         button.image = MenuBarIcon.makeEnvelopeIcon()
         button.imagePosition = .imageLeading
+        button.imageScaling = .scaleNone
         button.target = self
         button.action = #selector(statusBarButtonClicked(_:))
         button.sendAction(on: [.leftMouseUp, .rightMouseUp])
@@ -34,9 +36,29 @@ public final class MenuBarController: NSObject, NSMenuDelegate {
         DispatchQueue.main.async { [weak self] in
             guard let self = self, let button = self.statusItem.button else { return }
             self.currentState = state
-            button.title = state.title
+            self.applyIcon(for: state, to: button)
             self.updateTooltip()
             button.setAccessibilityLabel(state.accessibilityDescription)
+        }
+    }
+
+    private func applyIcon(for state: MenuBarDisplayState, to button: NSStatusBarButton) {
+        if state.showsUnreadBadge {
+            let text = state.unreadBadgeText
+            let key = "unread:\(text)"
+            if appliedIconKey != key {
+                button.image = MenuBarIcon.makeUnreadBadge(countText: text)
+                appliedIconKey = key
+            }
+            button.imagePosition = .imageOnly
+            button.title = ""
+        } else {
+            if appliedIconKey != "idle" {
+                button.image = MenuBarIcon.makeEnvelopeIcon()
+                appliedIconKey = "idle"
+            }
+            button.imagePosition = .imageLeading
+            button.title = state.title
         }
     }
 

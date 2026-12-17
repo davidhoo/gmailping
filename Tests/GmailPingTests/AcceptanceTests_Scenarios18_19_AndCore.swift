@@ -1,3 +1,4 @@
+import AppKit
 import XCTest
 import Security
 @testable import GmailPingCore
@@ -177,6 +178,114 @@ final class AcceptanceTests_Scenarios18_19_AndCore: XCTestCase {
         XCTAssertTrue(icon.isTemplate, "独立信封菜单栏图标必须使用模板渲染以自适应系统浅色/深色外观")
         XCTAssertEqual(icon.size.width, 18.0)
         XCTAssertEqual(icon.size.height, 18.0)
+    }
+
+    func testUnreadBadgeAppearanceAndWhenItShows() {
+        let account = Account(googleSub: "sub", email: "a@example.com")
+        func state(count: Int?, titleCountHidden: Bool = false) -> MenuBarDisplayState {
+            var snapshot: AccountSnapshot?
+            if let count {
+                var snap = AccountSnapshot(accountId: account.id)
+                snap.unreadCount = count
+                snap.lastSuccessTime = Date()
+                snapshot = snap
+            }
+            var prefs = AppPreferences()
+            prefs.showUnreadCount = !titleCountHidden
+            return MenuBarStateCalculator.computeDisplayState(
+                accounts: [account],
+                defaultAccountId: account.id,
+                snapshots: snapshot.map { [account.id: $0] } ?? [:],
+                preferences: prefs
+            )
+        }
+
+        let two = state(count: 2)
+        XCTAssertTrue(two.showsUnreadBadge)
+        XCTAssertEqual(two.unreadBadgeText, "2")
+        XCTAssertEqual(two.title, " 2")
+
+        let capped = state(count: 120)
+        XCTAssertEqual(capped.unreadBadgeText, "99+")
+
+        let hidden = state(count: 4, titleCountHidden: true)
+        XCTAssertTrue(hidden.showsUnreadBadge)
+        XCTAssertEqual(hidden.unreadBadgeText, "")
+
+        let zero = state(count: 0)
+        XCTAssertFalse(zero.showsUnreadBadge)
+        XCTAssertEqual(zero.unreadBadgeText, "")
+
+        let waiting = state(count: nil)
+        XCTAssertFalse(waiting.showsUnreadBadge)
+        XCTAssertEqual(waiting.title, " 等待同步")
+
+        let badge = MenuBarIcon.makeUnreadBadge(countText: "2")
+        let wider = MenuBarIcon.makeUnreadBadge(countText: "99+")
+        let iconOnly = MenuBarIcon.makeUnreadBadge(countText: "")
+        XCTAssertFalse(badge.isTemplate, "未读胶囊必须保留蓝色和深色，不能当作模板图标被系统重新着色")
+        XCTAssertEqual(badge.size.height, MenuBarIcon.unreadBadgeHeight)
+        XCTAssertGreaterThan(wider.size.width, badge.size.width)
+        XCTAssertGreaterThan(badge.size.width, iconOnly.size.width)
+
+        let colors = badgeColors(badge)
+        XCTAssertGreaterThan(colors.blue, 12, "蓝色信封")
+        XCTAssertGreaterThan(colors.dark, 40, "深色胶囊背景")
+        XCTAssertGreaterThan(colors.white, 8, "白色未读数字")
+        XCTAssertLessThan(colors.blueCenterX, colors.whiteCenterX, "数字排在信封右侧")
+
+        let iconOnlyColors = badgeColors(iconOnly)
+        XCTAssertGreaterThan(iconOnlyColors.blue, 12)
+        XCTAssertGreaterThan(iconOnlyColors.dark, 20)
+    }
+
+    private func badgeColors(_ image: NSImage) -> (blue: Int, dark: Int, white: Int, blueCenterX: CGFloat, whiteCenterX: CGFloat) {
+        let scale: CGFloat = 2
+        let pixelsWide = max(1, Int((image.size.width * scale).rounded()))
+        let pixelsHigh = max(1, Int((image.size.height * scale).rounded()))
+        let rep = NSBitmapImageRep(
+            bitmapDataPlanes: nil,
+            pixelsWide: pixelsWide,
+            pixelsHigh: pixelsHigh,
+            bitsPerSample: 8,
+            samplesPerPixel: 4,
+            hasAlpha: true,
+            isPlanar: false,
+            colorSpaceName: .deviceRGB,
+            bytesPerRow: 0,
+            bitsPerPixel: 0
+        )!
+        rep.size = image.size
+        NSGraphicsContext.saveGraphicsState()
+        NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: rep)
+        image.draw(in: NSRect(origin: .zero, size: image.size))
+        NSGraphicsContext.restoreGraphicsState()
+
+        var blue = 0
+        var dark = 0
+        var white = 0
+        var blueX = 0
+        var whiteX = 0
+        for y in 0..<rep.pixelsHigh {
+            for x in 0..<rep.pixelsWide {
+                guard let color = rep.colorAt(x: x, y: y), color.alphaComponent > 0.5 else { continue }
+                let r = color.redComponent
+                let g = color.greenComponent
+                let b = color.blueComponent
+                if b > 0.75 && b > r + 0.35 && b > g + 0.2 {
+                    blue += 1
+                    blueX += x
+                } else if r > 0.85 && g > 0.85 && b > 0.85 {
+                    white += 1
+                    whiteX += x
+                } else if r < 0.2 && g < 0.25 && b < 0.3 {
+                    dark += 1
+                }
+            }
+        }
+        let blueCenter = blue > 0 ? CGFloat(blueX) / CGFloat(blue) : 0
+        let whiteCenter = white > 0 ? CGFloat(whiteX) / CGFloat(white) : 0
+        return (blue, dark, white, blueCenter, whiteCenter)
     }
 
     // MARK: - PKCE RFC 7636 官方测试向量验证

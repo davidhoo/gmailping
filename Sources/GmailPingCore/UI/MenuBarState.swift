@@ -82,6 +82,17 @@ public struct MenuBarDisplayState: Equatable, Sendable {
         return .openInbox(target.account.id)
     }
 
+    /// Unread mail replaces the template icon with a dark capsule and the same envelope in blue.
+    public var showsUnreadBadge: Bool {
+        (totalUnread ?? 0) > 0
+    }
+
+    /// Count drawn inside the capsule. Empty when the menu bar count is hidden.
+    public var unreadBadgeText: String {
+        guard showsUnreadBadge else { return "" }
+        return title.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
     public init(
         title: String,
         tooltip: String,
